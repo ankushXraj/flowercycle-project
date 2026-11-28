@@ -72,15 +72,16 @@ function addToCart(prod, packSize, unitPrice, qty = 1, btnEl = null) {
     return;
   }
 
+  const prodId = prod._id || prod.productId;
   const existing = cart.find(
-    (c) => String(c.product) === String(prod._id) && c.packSize === packSize
+    (c) => String(c.product || c.productId) === String(prodId) && c.packSize === packSize
   );
   if (existing) {
     existing.quantity = Math.min(prod.stockQuantity, existing.quantity + qty);
   } else {
     cart.push({
-      product: prod._id,
-      productId: prod.productId,
+      product: prodId,
+      productId: prod.productId || prodId,
       name: prod.name,
       category: prod.category,
       variant: prod.variant,
@@ -103,6 +104,7 @@ function addToCart(prod, packSize, unitPrice, qty = 1, btnEl = null) {
 
   persistCart();
   toast(`${prod.name} (${packSize}) added to cart!`);
+  openCart();
 }
 
 function renderCart() {
@@ -176,13 +178,14 @@ function renderGrid() {
   $("shopEmpty").hidden = catalog.length > 0;
   $("catalogGrid").innerHTML = catalog
     .map((p) => {
+      const pId = p._id || p.productId;
       const sizes = p.sizeOptions && p.sizeOptions.length > 0
         ? p.sizeOptions
         : [{ label: p.packSize, price: p.price }];
       const outOfStock = p.stockQuantity <= 0;
       const variantLabel = p.variantType === "fragrance" ? "Fragrance" : p.variantType === "colour" ? "Colour" : "Type";
 
-      return `<article class="shop-card product-card" data-id="${p._id}">
+      return `<article class="shop-card product-card" data-id="${esc(pId)}">
         <div class="shop-card-img">
           <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
           <span class="eco-tag">${esc(p.category)}</span>
@@ -228,8 +231,8 @@ function openProductDetail(prod) {
       <div>
         <span class="record-type">${esc(prod.category)}</span>
         <span class="record-type" style="margin-left:6px">${esc(prod.variant)}</span>
-        <p style="margin:14px 0;font-size:13px;line-height:1.7;color:#4f6055">${esc(prod.description)}</p>
-        <p class="muted">Product ID: <b>${esc(prod.productId)}</b> · Stock: <b>${prod.stockQuantity} units</b></p>
+        <p style="margin:14px 0;font-size:13.5px;line-height:1.7;color:var(--sage,#789080)">${esc(prod.description)}</p>
+        <p class="muted">Product ID: <b style="color:var(--gold,#D6B77A)">${esc(prod.productId)}</b> · Stock: <b>${prod.stockQuantity} units</b></p>
 
         <div class="form-field" style="margin-top:14px">
           <label for="detailSizeSelect">Select Pack Size / Variant</label>
@@ -244,7 +247,7 @@ function openProductDetail(prod) {
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:12px">
-          <div><small class="muted">Demo Price</small><strong id="detailLivePrice" style="display:block;font-size:24px;color:var(--deep)">${money(sizes[0].price)}</strong></div>
+          <div><small class="muted">Demo Price</small><strong id="detailLivePrice" style="display:block;font-size:24px;color:var(--gold,#D6B77A)">${money(sizes[0].price)}</strong></div>
           <button type="button" class="btn btn-primary" id="detailAddBtn" ${prod.stockQuantity <= 0 ? "disabled" : ""}>+ Add to Cart</button>
         </div>
       </div>
@@ -316,15 +319,23 @@ $("catalogGrid").addEventListener("change", (e) => {
 $("catalogGrid").addEventListener("click", (e) => {
   const card = e.target.closest(".shop-card");
   if (!card) return;
-  const prod = catalog.find((p) => p._id === card.dataset.id);
+  const cardId = card.dataset.id;
+  const prod = catalog.find(
+    (p) => String(p._id || p.productId) === String(cardId)
+  );
   if (!prod) return;
 
-  if (e.target.classList.contains("shop-add-btn")) {
+  const addBtn = e.target.closest(".shop-add-btn");
+  if (addBtn) {
     const { packSize, unitPrice } = getSelectedSize(prod, card);
-    addToCart(prod, packSize, unitPrice, 1, e.target);
+    addToCart(prod, packSize, unitPrice, 1, addBtn);
+    return;
   }
-  if (e.target.classList.contains("shop-detail-btn")) {
+
+  const detailBtn = e.target.closest(".shop-detail-btn");
+  if (detailBtn) {
     openProductDetail(prod);
+    return;
   }
 });
 

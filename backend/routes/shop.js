@@ -65,7 +65,10 @@ router.get("/products", async (req, res) => {
 
   // Graceful fallback to default catalog if DB is offline or empty
   if (!products || products.length === 0) {
-    products = (defaultShopCatalog || []).filter((p) => {
+    products = (defaultShopCatalog || []).map((p) => ({
+      ...p,
+      _id: p._id || p.productId,
+    })).filter((p) => {
       if (category && category !== "all" && p.category !== category) return false;
       if (variant && variant !== "all" && p.variant !== variant) return false;
       if (search && search.trim()) {
