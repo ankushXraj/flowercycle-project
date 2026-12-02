@@ -3,15 +3,26 @@ const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const User = require("../models/User");
 const { protect } = require("../middleware/auth");
+const {
+  isDbConnected,
+  findDemoUserByEmail,
+  createDemoUser,
+  signDemoToken,
+  sanitizeUser,
+} = require("../services/demoStore");
 
 // Helper: send token response
 const sendTokenResponse = (user, statusCode, res) => {
-  const token = user.getSignedJwtToken();
+  const token =
+    typeof user.getSignedJwtToken === "function"
+      ? user.getSignedJwtToken()
+      : signDemoToken(user);
+
   res.status(statusCode).json({
     success: true,
     token,
     user: {
-      id: user._id,
+      id: user._id || user.id,
       name: user.name,
       email: user.email,
       role: user.role,
@@ -43,6 +54,25 @@ router.post(
       }
 
       const { name, email, password, role, phone, address, contactPerson, templeName } = req.body;
+
+      if (!isDbConnected()) {
+        if (findDemoUserByEmail(email)) {
+          return res
+            .status(400)
+            .json({ success: false, message: "An account with this email already exists" });
+        }
+        const demoUser = createDemoUser({
+          name,
+          email,
+          password,
+          role: role || "temple",
+          phone,
+          address,
+          contactPerson,
+          templeName: templeName || name,
+        });
+        return sendTokenResponse(sanitizeUser(demoUser), 201, res);
+      }
 
       // Check if user already exists
       const existingUser = await User.findOne({ email: email.toLowerCase() });
@@ -87,6 +117,22 @@ router.post(
       }
 
       const { email, password, role } = req.body;
+
+      if (!isDbConnected()) {
+        const demoUser = findDemoUserByEmail(email);
+        if (!demoUser || demoUser.password !== password) {
+          return res
+            .status(401)
+            .json({ success: false, message: "Account not found or password is incorrect" });
+        }
+        if (role && demoUser.role !== role) {
+          return res.status(401).json({
+            success: false,
+            message: `This account is registered as '${demoUser.role}', not '${role}'`,
+          });
+        }
+        return sendTokenResponse(sanitizeUser(demoUser), 200, res);
+      }
 
       const user = await User.findOne({ email: email.toLowerCase() }).select(
         "+password"

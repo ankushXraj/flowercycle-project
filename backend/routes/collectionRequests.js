@@ -6,11 +6,29 @@ const FinancialTransaction = require("../models/FinancialTransaction");
 const CalculationHistory = require("../models/CalculationHistory");
 const { getActiveConfig, calculateWasteToWealth } = require("../services/financialEngine");
 const { protect, authorize } = require("../middleware/auth");
+const demoStore = require("../services/demoStore");
 
 // GET /api/collection-requests — Get all requests (admin/collection team)
 //     or only the current temple's requests (temple role)
 router.get("/", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      let list = [...demoStore.getRequests()].reverse();
+      if (req.user.role === "temple") {
+        list = list.filter((r) => String(r.templeUser) === String(req.user._id));
+      }
+      if (req.query.status && req.query.status !== "all") {
+        list = list.filter((r) => r.status === req.query.status);
+      }
+      if (req.query.search) {
+        const q = req.query.search.toLowerCase();
+        list = list.filter((r) =>
+          (r.temple || "").toLowerCase().includes(q) || (r.flower || "").toLowerCase().includes(q)
+        );
+      }
+      return res.json({ success: true, count: list.length, data: list });
+    }
+
     let filter = {};
 
     // Temple users can only see their own requests
@@ -109,6 +127,31 @@ router.post(
       );
 
       const templeName = temple || req.user.templeName || req.user.name;
+
+      if (!demoStore.isDbConnected()) {
+        const reqs = demoStore.getRequests();
+        const newReq = {
+          _id: `demo_req_${Date.now()}`,
+          requestId: `FC${10000001 + reqs.length}`,
+          temple: templeName,
+          templeUser: req.user.role === "temple" ? req.user._id : undefined,
+          flower,
+          quantity: Number(quantity),
+          condition: safeCondition,
+          contaminationPct: safeContam,
+          preferredMethod: safeMethod,
+          date,
+          status: status || "Pending",
+          notes: notes || "",
+          contact: contact || req.user.phone || "",
+          address: address || req.user.address || "",
+          origin: req.user.role === "temple" ? "templePortal" : "admin",
+          financialEstimate,
+          createdAt: new Date().toISOString(),
+        };
+        reqs.push(newReq);
+        return res.status(201).json({ success: true, data: newReq });
+      }
 
       const request = await CollectionRequest.create({
         temple: templeName,
@@ -229,6 +272,12 @@ router.patch(
   authorize("admin", "collection"),
   async (req, res) => {
     try {
+      if (!demoStore.isDbConnected()) {
+        const reqObj = demoStore.getRequests().find((r) => String(r._id) === String(req.params.id));
+        if (!reqObj) return res.status(404).json({ success: false, message: "Request not found" });
+        reqObj.status = req.body.status;
+        return res.json({ success: true, data: reqObj });
+      }
       const request = await CollectionRequest.findById(req.params.id);
       if (!request) {
         return res.status(404).json({ success: false, message: "Request not found" });

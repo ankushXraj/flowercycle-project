@@ -3,10 +3,24 @@ const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const WasteRecord = require("../models/WasteRecord");
 const { protect, authorize } = require("../middleware/auth");
+const demoStore = require("../services/demoStore");
 
 // GET /api/waste-records — Get all waste records
 router.get("/", protect, authorize("admin", "processing"), async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      let records = [...demoStore.getWaste()].reverse();
+      if (req.query.stage && req.query.stage !== "all") {
+        records = records.filter((r) => r.stage === req.query.stage);
+      }
+      if (req.query.search) {
+        const q = req.query.search.toLowerCase();
+        records = records.filter(
+          (r) => (r.source || "").toLowerCase().includes(q) || (r.flower || "").toLowerCase().includes(q)
+        );
+      }
+      return res.json({ success: true, count: records.length, data: records });
+    }
     let filter = {};
 
     if (req.query.stage && req.query.stage !== "all") {
@@ -28,6 +42,10 @@ router.get("/", protect, authorize("admin", "processing"), async (req, res) => {
 // GET /api/waste-records/by-request/:requestId — Check if waste record exists for a request
 router.get("/by-request/:requestId", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const rec = demoStore.getWaste().find((r) => String(r.sourceRequestId) === String(req.params.requestId)) || null;
+      return res.json({ success: true, exists: !!rec, data: rec });
+    }
     const record = await WasteRecord.findOne({
       sourceRequestId: req.params.requestId,
     });
@@ -90,6 +108,25 @@ router.post(
         }
       }
 
+      if (!demoStore.isDbConnected()) {
+        const list = demoStore.getWaste();
+        const newRec = {
+          _id: `demo_waste_${Date.now()}`,
+          recordId: `WR${10000001 + list.length}`,
+          source,
+          flower,
+          received: Number(received),
+          usable: Number(usable),
+          other: Number(other),
+          date,
+          stage: stage || "Awaiting processing",
+          notes: notes || "",
+          sourceRequestId: sourceRequestId || null,
+        };
+        list.push(newRec);
+        return res.status(201).json({ success: true, data: newRec });
+      }
+
       const record = await WasteRecord.create({
         source,
         flower,
@@ -135,6 +172,12 @@ router.put("/:id", protect, authorize("admin", "processing"), async (req, res) =
 // PATCH /api/waste-records/:id/stage — Update only the stage
 router.patch("/:id/stage", protect, authorize("admin", "processing"), async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const rec = demoStore.getWaste().find((r) => String(r._id) === String(req.params.id));
+      if (!rec) return res.status(404).json({ success: false, message: "Record not found" });
+      rec.stage = req.body.stage;
+      return res.json({ success: true, data: rec });
+    }
     const record = await WasteRecord.findById(req.params.id);
     if (!record) {
       return res.status(404).json({ success: false, message: "Record not found" });

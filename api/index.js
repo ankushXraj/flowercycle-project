@@ -1,5 +1,5 @@
 // ── Vercel Serverless Entry Point for FlowerCycle API ──────────
-// This wraps the Express backend as a Vercel serverless function.
+// Wraps the Express backend as a Vercel serverless function.
 // All /api/* requests are routed here by vercel.json.
 
 const express = require("express");
@@ -12,43 +12,75 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "6mb" }));
 
-// ── MongoDB Connection Caching (critical for serverless) ───────
-let isConnected = false;
+// ── MongoDB Connection Caching (serverless-safe promise lock) ─
+let cachedPromise = null;
+let autoSeedAttempted = false;
 
 async function connectToDatabase() {
-  if (isConnected && mongoose.connection.readyState === 1) return;
-  if (!process.env.MONGO_URI) {
-    console.warn("⚠️ MONGO_URI is not set in environment variables");
-    return;
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
+    return true;
   }
 
-  mongoose.set("bufferCommands", false);
+  if (!process.env.MONGO_URI) {
+    return false;
+  }
 
-  await mongoose.connect(process.env.MONGO_URI, {
-    maxPoolSize: 5,
-    serverSelectionTimeoutMS: 5000,
-  });
+  if (!cachedPromise) {
+    cachedPromise = mongoose
+      .connect(process.env.MONGO_URI, {
+        maxPoolSize: 5,
+        serverSelectionTimeoutMS: 6000,
+      })
+      .then(async () => {
+        console.log("✅ MongoDB connected (serverless)");
+        if (!autoSeedAttempted) {
+          autoSeedAttempted = true;
+          try {
+            const User = require("../backend/models/User");
+            const count = await User.countDocuments();
+            if (count === 0) {
+              const { seedData } = require("../backend/seed");
+              await seedData();
+              console.log("🌱 Auto-seeded empty MongoDB Atlas database");
+            }
+          } catch (seedErr) {
+            console.warn("⚠️ Auto-seed skipped:", seedErr.message);
+          }
+        }
+        return true;
+      })
+      .catch((err) => {
+        cachedPromise = null;
+        console.warn("⚠️ MongoDB connection fallback active:", err.message);
+        return false;
+      });
+  }
 
-  isConnected = true;
-  console.log("✅ MongoDB connected (serverless)");
+  return await cachedPromise;
 }
 
-// Attempt DB connection on API requests, but allow fallback for offline-safe endpoints
+// Attempt DB connection on API requests, seamlessly falling back if offline
 app.use(async (req, res, next) => {
   if (req.path.startsWith("/api") && req.path !== "/api/health") {
-    try {
-      await connectToDatabase();
-    } catch (err) {
-      console.warn("⚠️ MongoDB connection notice:", err.message);
-    }
+    await connectToDatabase();
   }
   next();
+});
+
+// ── Health Check ───────────────────────────────────────────────
+app.get("/api/health", async (req, res) => {
+  const connected = await connectToDatabase();
+  res.json({
+    status: "ok",
+    dbConnected: connected,
+    mode: connected ? "mongodb" : "demo_fallback",
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // ── Public aggregate stats (from server.js) ────────────────────
 app.get("/api/public-stats", async (req, res) => {
   try {
-    const mongoose = require("mongoose");
     if (mongoose.connection && mongoose.connection.readyState === 1) {
       const User = require("../backend/models/User");
       const CollectionRequest = require("../backend/models/CollectionRequest");
@@ -77,10 +109,10 @@ app.get("/api/public-stats", async (req, res) => {
       return res.json({
         success: true,
         data: {
-          flowersRecycled: flowersRecycled || 14250,
-          templesConnected: templesConnected || 18,
-          requestsCompleted: requestsCompleted || 142,
-          productsCreated: productsCreated || 8640,
+          flowersRecycled: flowersRecycled || 1072,
+          templesConnected: templesConnected || 5,
+          requestsCompleted: requestsCompleted || 18,
+          productsCreated: productsCreated || 498,
         },
       });
     }
@@ -88,14 +120,14 @@ app.get("/api/public-stats", async (req, res) => {
     console.warn("Public stats fallback:", err.message);
   }
 
-  // Graceful fallback values so production homepage never crashes with 500
+  // Fallback values from demoStore dataset
   res.json({
     success: true,
     data: {
-      flowersRecycled: 14250,
-      templesConnected: 18,
-      requestsCompleted: 142,
-      productsCreated: 8640,
+      flowersRecycled: 1072,
+      templesConnected: 5,
+      requestsCompleted: 18,
+      productsCreated: 498,
     },
   });
 });
@@ -115,14 +147,19 @@ app.use("/api/shop", require("../backend/routes/shop"));
 // ── Auto-Seed Endpoint (open in browser or POST to seed DB) ───
 app.all("/api/seed", async (req, res) => {
   try {
-    const mongoose = require("mongoose");
     if (!process.env.MONGO_URI) {
       return res.status(400).json({
         success: false,
-        message: "MONGO_URI is not set in Vercel Environment Variables yet. Please add it first.",
+        message: "MONGO_URI is not set in Vercel Environment Variables yet. (Demo login still works offline!)",
       });
     }
-    await connectToDatabase();
+    const connected = await connectToDatabase();
+    if (!connected) {
+      return res.status(500).json({
+        success: false,
+        message: "Could not connect to MongoDB Atlas. Check Network Access 0.0.0.0/0 and MONGO_URI.",
+      });
+    }
     const User = require("../backend/models/User");
     const count = await User.countDocuments();
     if (count > 0 && req.query.force !== "true") {
@@ -149,5 +186,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, message: "Internal server error" });
 });
 
-// Export for Vercel serverless
 module.exports = app;

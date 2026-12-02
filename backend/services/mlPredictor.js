@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const mongoose = require("mongoose");
 const CalculationHistory = require("../models/CalculationHistory");
 
 const REPORT_PATH = path.join(
@@ -25,9 +26,16 @@ async function getMLStatus() {
     evalReport = null;
   }
 
-  const loggedBatchCount = await CalculationHistory.countDocuments({
-    source: { $in: ["temple_submission", "admin_submission"] },
-  });
+  let loggedBatchCount = 0;
+  try {
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      loggedBatchCount = await CalculationHistory.countDocuments({
+        source: { $in: ["temple_submission", "admin_submission"] },
+      });
+    }
+  } catch (err) {
+    loggedBatchCount = 0;
+  }
 
   const minRequiredForFinancialML = 100;
 

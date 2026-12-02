@@ -7,6 +7,7 @@ const { computeFullAnalysis, answerQuestion } = require("../services/aiAnalyst")
 const CollectionRequest = require("../models/CollectionRequest");
 const WasteRecord = require("../models/WasteRecord");
 const EcoProduct = require("../models/EcoProduct");
+const demoStore = require("../services/demoStore");
 
 // GET /api/ai/analysis — Full AI Profit, Loss & Forecast analysis
 router.get("/analysis", protect, async (req, res) => {
@@ -36,11 +37,17 @@ router.post("/chat", protect, async (req, res) => {
 router.get("/dataset", protect, async (req, res) => {
   try {
     const format = (req.query.format || "csv").toLowerCase();
-    const [requests, waste, products] = await Promise.all([
-      CollectionRequest.find().sort({ date: 1 }).lean(),
-      WasteRecord.find().sort({ date: 1 }).lean(),
-      EcoProduct.find().sort({ date: 1 }).lean(),
-    ]);
+    const [requests, waste, products] = demoStore.isDbConnected()
+      ? await Promise.all([
+          CollectionRequest.find().sort({ date: 1 }).lean(),
+          WasteRecord.find().sort({ date: 1 }).lean(),
+          EcoProduct.find().sort({ date: 1 }).lean(),
+        ])
+      : [
+          [...demoStore.getRequests()].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+          [...demoStore.getWaste()].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+          [...demoStore.getProducts()].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+        ];
 
     if (format === "json") {
       res.setHeader("Content-Disposition", 'attachment; filename="flowercycle-dataset.json"');

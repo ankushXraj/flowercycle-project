@@ -4,13 +4,22 @@ const CollectionRequest = require("../models/CollectionRequest");
 const WasteRecord = require("../models/WasteRecord");
 const EcoProduct = require("../models/EcoProduct");
 const { protect } = require("../middleware/auth");
+const demoStore = require("../services/demoStore");
 
 // GET /api/dashboard — Get dashboard overview data
 router.get("/", protect, async (req, res) => {
   try {
-    const requests = await CollectionRequest.find().sort({ createdAt: -1 });
-    const waste = await WasteRecord.find();
-    const products = await EcoProduct.find();
+    const [requests, waste, products] = demoStore.isDbConnected()
+      ? await Promise.all([
+          CollectionRequest.find().sort({ createdAt: -1 }),
+          WasteRecord.find(),
+          EcoProduct.find(),
+        ])
+      : [
+          [...demoStore.getRequests()].reverse(),
+          demoStore.getWaste(),
+          demoStore.getProducts(),
+        ];
 
     // Stats cards
     const totalCollectedWaste = waste.reduce((sum, r) => sum + r.received, 0);

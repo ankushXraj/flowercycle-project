@@ -1132,6 +1132,18 @@ footer {
   margin-bottom: 8px;
 }
 
+.auth-panel .auth-brand {
+  color: #142D24;
+}
+
+.auth-panel .auth-brand .brand-accent {
+  color: #203B30;
+}
+
+.auth-panel .auth-brand small {
+  color: #54695c;
+}
+
 .auth-panel h2 {
   font-family: 'Playfair Display', serif;
   font-size: 30px;

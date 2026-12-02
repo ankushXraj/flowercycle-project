@@ -9,6 +9,7 @@ const WasteRecord = require("../models/WasteRecord");
 const EcoProduct = require("../models/EcoProduct");
 const { getActiveConfig, calculateWasteToWealth } = require("../services/financialEngine");
 const { getMLStatus } = require("../services/mlPredictor");
+const demoStore = require("../services/demoStore");
 
 // POST /api/financial/simulate — Smart Waste-to-Wealth Calculator (backend-calculated)
 router.post("/simulate", async (req, res) => {
@@ -160,13 +161,42 @@ router.get("/analytics", protect, authorize("admin", "processing"), async (req, 
       prodFilter.category = category;
     }
 
-    const [requests, wasteRecords, products, transactions, allTemples] = await Promise.all([
-      CollectionRequest.find(reqFilter).sort({ date: 1 }),
-      WasteRecord.find(wasteFilter).sort({ date: 1 }),
-      EcoProduct.find(prodFilter).sort({ date: 1 }),
-      FinancialTransaction.find().sort({ createdAt: -1 }),
-      CollectionRequest.distinct("temple"),
-    ]);
+    const [requests, wasteRecords, products, transactions, allTemples] = demoStore.isDbConnected()
+      ? await Promise.all([
+          CollectionRequest.find(reqFilter).sort({ date: 1 }),
+          WasteRecord.find(wasteFilter).sort({ date: 1 }),
+          EcoProduct.find(prodFilter).sort({ date: 1 }),
+          FinancialTransaction.find().sort({ createdAt: -1 }),
+          CollectionRequest.distinct("temple"),
+        ])
+      : [
+          demoStore.getRequests().filter((r) => {
+            if (startDate && r.date < startDate) return false;
+            if (endDate && r.date > endDate) return false;
+            if (flower && flower !== "all") {
+              if (flower === "Mixed Flowers" ? !["Mixed", "Mixed Flowers"].includes(r.flower) : r.flower !== flower) return false;
+            }
+            if (temple && temple !== "all" && r.temple !== temple) return false;
+            return true;
+          }),
+          demoStore.getWaste().filter((w) => {
+            if (startDate && w.date < startDate) return false;
+            if (endDate && w.date > endDate) return false;
+            if (flower && flower !== "all") {
+              if (flower === "Mixed Flowers" ? !["Mixed", "Mixed Flowers"].includes(w.flower) : w.flower !== flower) return false;
+            }
+            if (temple && temple !== "all" && w.source !== temple) return false;
+            return true;
+          }),
+          demoStore.getProducts().filter((p) => {
+            if (startDate && p.date < startDate) return false;
+            if (endDate && p.date > endDate) return false;
+            if (category && category !== "all" && p.category !== category) return false;
+            return true;
+          }),
+          demoStore.getTransactions(),
+          [...new Set(demoStore.getRequests().map((r) => r.temple))],
+        ];
 
     const config = await getActiveConfig();
 
@@ -350,6 +380,13 @@ router.get("/analytics", protect, authorize("admin", "processing"), async (req, 
 // GET /api/financial/transactions — List financial & temple reward transactions
 router.get("/transactions", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      let list = demoStore.getTransactions();
+      if (req.user.role === "temple") {
+        list = list.filter((t) => String(t.templeUser) === String(req.user._id));
+      }
+      return res.json({ success: true, count: list.length, data: list });
+    }
     const filter = {};
     if (req.user.role === "temple") {
       filter.templeUser = req.user._id;
@@ -364,6 +401,13 @@ router.get("/transactions", protect, async (req, res) => {
 // PATCH /api/financial/transactions/:id/pay — Admin marks a temple reward transaction as Paid
 router.patch("/transactions/:id/pay", protect, authorize("admin"), async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const tx = demoStore.getTransactions().find((t) => String(t._id) === String(req.params.id));
+      if (!tx) return res.status(404).json({ success: false, message: "Transaction not found" });
+      tx.status = "Paid";
+      tx.type = "temple_payment";
+      return res.json({ success: true, data: tx });
+    }
     const tx = await FinancialTransaction.findById(req.params.id);
     if (!tx) {
       return res.status(404).json({ success: false, message: "Transaction not found" });

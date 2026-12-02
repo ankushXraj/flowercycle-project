@@ -2,6 +2,7 @@ const CollectionRequest = require("../models/CollectionRequest");
 const WasteRecord = require("../models/WasteRecord");
 const EcoProduct = require("../models/EcoProduct");
 const User = require("../models/User");
+const demoStore = require("./demoStore");
 
 /**
  * Ordinary Least Squares linear regression on sequential numeric series.
@@ -39,12 +40,19 @@ function linearForecast(values) {
  * category ROI, and AI predictions from live MongoDB collections.
  */
 async function computeFullAnalysis() {
-  const [requests, waste, products, templeCount] = await Promise.all([
-    CollectionRequest.find().sort({ date: 1 }),
-    WasteRecord.find().sort({ date: 1 }),
-    EcoProduct.find().sort({ date: 1 }),
-    User.countDocuments({ role: "temple" }),
-  ]);
+  const [requests, waste, products, templeCount] = demoStore.isDbConnected()
+    ? await Promise.all([
+        CollectionRequest.find().sort({ date: 1 }),
+        WasteRecord.find().sort({ date: 1 }),
+        EcoProduct.find().sort({ date: 1 }),
+        User.countDocuments({ role: "temple" }),
+      ])
+    : [
+        [...demoStore.getRequests()].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+        [...demoStore.getWaste()].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+        [...demoStore.getProducts()].sort((a, b) => String(a.date).localeCompare(String(b.date))),
+        demoStore.getUsers().filter((u) => u.role === "temple").length,
+      ];
 
   // ── 1. Product-Level Financials ────────────────────────────────
   const productAnalytics = products.map((p) => {

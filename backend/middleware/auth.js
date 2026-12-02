@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { isDbConnected, getJwtSecret, findDemoUserById, sanitizeUser } = require("../services/demoStore");
 
 // Verify JWT token
 const protect = async (req, res, next) => {
@@ -19,8 +20,14 @@ const protect = async (req, res, next) => {
         .json({ success: false, message: "Not authorized, no token" });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select("-password");
+    const decoded = jwt.verify(token, getJwtSecret());
+
+    if (isDbConnected()) {
+      req.user = await User.findById(decoded.id).select("-password");
+    } else {
+      const demo = findDemoUserById(decoded.id);
+      req.user = demo ? sanitizeUser(demo) : null;
+    }
 
     if (!req.user) {
       return res

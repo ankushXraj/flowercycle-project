@@ -3,10 +3,24 @@ const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const EcoProduct = require("../models/EcoProduct");
 const { protect, authorize } = require("../middleware/auth");
+const demoStore = require("../services/demoStore");
 
 // GET /api/eco-products — Get all products
 router.get("/", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      let list = [...demoStore.getProducts()].reverse();
+      if (req.query.category && req.query.category !== "all") {
+        list = list.filter((p) => p.category === req.query.category);
+      }
+      if (req.query.search) {
+        const q = req.query.search.toLowerCase();
+        list = list.filter(
+          (p) => (p.name || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q)
+        );
+      }
+      return res.json({ success: true, count: list.length, data: list });
+    }
     let filter = {};
 
     if (req.query.category && req.query.category !== "all") {
@@ -58,6 +72,25 @@ router.post(
       }
 
       const { name, category, quantity, price, costPrice, soldQuantity, wasteUsedKg, date, description } = req.body;
+
+      if (!demoStore.isDbConnected()) {
+        const list = demoStore.getProducts();
+        const newProd = {
+          _id: `demo_prod_${Date.now()}`,
+          productId: `EP${10000001 + list.length}`,
+          name,
+          category,
+          quantity: Number(quantity),
+          price: Number(price),
+          costPrice: costPrice !== undefined ? Number(costPrice) : Math.round(Number(price) * 0.45),
+          soldQuantity: soldQuantity !== undefined ? Number(soldQuantity) : 0,
+          wasteUsedKg: wasteUsedKg !== undefined ? Number(wasteUsedKg) : 0,
+          date,
+          description: description || "",
+        };
+        list.push(newProd);
+        return res.status(201).json({ success: true, data: newProd });
+      }
 
       const product = await EcoProduct.create({
         name,

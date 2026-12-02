@@ -12,6 +12,7 @@ const DELIVERY_FREE_THRESHOLD = 499;
 const STANDARD_DELIVERY_CHARGE = 49;
 
 const defaultShopCatalog = require("../models/defaultShopCatalog");
+const demoStore = require("../services/demoStore");
 
 // Resolve authoritative price for a product + packSize from MongoDB
 function resolveUnitPrice(product, requestedPackSize) {
@@ -268,6 +269,9 @@ async function sanitizeCartItems(rawItems) {
 // GET /api/shop/cart
 router.get("/cart", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      return res.json({ success: true, data: { user: req.user._id, items: demoStore.getCartForUser(req.user._id) } });
+    }
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
       cart = await Cart.create({ user: req.user._id, items: [] });
@@ -281,6 +285,10 @@ router.get("/cart", protect, async (req, res) => {
 // PUT /api/shop/cart — Replace cart items cleanly
 router.put("/cart", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const saved = demoStore.setCartForUser(req.user._id, req.body.items || []);
+      return res.json({ success: true, data: { user: req.user._id, items: saved } });
+    }
     const cleanItems = await sanitizeCartItems(req.body.items);
     const cart = await Cart.findOneAndUpdate(
       { user: req.user._id },
@@ -296,6 +304,19 @@ router.put("/cart", protect, async (req, res) => {
 // POST /api/shop/cart/merge — Merge guest cart items into user cart on login
 router.post("/cart/merge", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const current = demoStore.getCartForUser(req.user._id);
+      const mergedDemo = [...current];
+      for (const inc of req.body.items || []) {
+        const idx = mergedDemo.findIndex(
+          (m) => String(m.product || m.productId) === String(inc.product || inc.productId) && m.packSize === inc.packSize
+        );
+        if (idx >= 0) mergedDemo[idx].quantity += Number(inc.quantity || 1);
+        else mergedDemo.push(inc);
+      }
+      const saved = demoStore.setCartForUser(req.user._id, mergedDemo);
+      return res.json({ success: true, data: { user: req.user._id, items: saved } });
+    }
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) cart = await Cart.create({ user: req.user._id, items: [] });
 
@@ -335,6 +356,53 @@ router.post("/orders", protect, async (req, res) => {
     }
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ success: false, message: "Your cart is empty." });
+    }
+
+    if (!demoStore.isDbConnected()) {
+      let sub = 0;
+      const orderItems = items.map((item) => {
+        const prod = (defaultShopCatalog || []).find(
+          (p) => String(p.productId) === String(item.product || item.productId)
+        ) || item;
+        const unitPrice = Number(item.unitPrice || prod.price || 95);
+        const qty = Math.max(1, parseInt(item.quantity || 1, 10));
+        const lineTotal = Math.round(unitPrice * qty * 100) / 100;
+        sub += lineTotal;
+        return {
+          product: prod.productId || item.product,
+          productId: prod.productId || item.productId,
+          name: prod.name || item.name,
+          category: prod.category || item.category,
+          variant: prod.variant || item.variant,
+          packSize: item.packSize || prod.packSize,
+          unitPrice,
+          quantity: qty,
+          lineTotal,
+          image: prod.image || item.image,
+        };
+      });
+      sub = Math.round(sub * 100) / 100;
+      const del = sub >= DELIVERY_FREE_THRESHOLD ? 0 : STANDARD_DELIVERY_CHARGE;
+      const tot = Math.round((sub + del) * 100) / 100;
+      const demoOrder = {
+        _id: `demo_ord_${Date.now()}`,
+        orderId: `ORD${String(Date.now()).slice(-8)}`,
+        user: req.user._id,
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        items: orderItems,
+        subtotalINR: sub,
+        deliveryChargeINR: del,
+        totalAmountINR: tot,
+        paymentMethod: paymentMethod === "Demo Payment (Test Mode)" ? "Demo Payment (Test Mode)" : "Cash on Delivery (COD)",
+        paymentStatus: paymentMethod === "Demo Payment (Test Mode)" ? "Demo Order (No Real Payment Charged)" : "COD Pending",
+        orderStatus: "Placed",
+        createdAt: new Date().toISOString(),
+      };
+      demoStore.getOrders().unshift(demoOrder);
+      demoStore.setCartForUser(req.user._id, []);
+      return res.status(201).json({ success: true, data: demoOrder });
     }
 
     const orderItems = [];
@@ -417,6 +485,11 @@ router.post("/orders", protect, async (req, res) => {
 // GET /api/shop/orders — User sees own orders; Admin sees all orders
 router.get("/orders", protect, async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const orders = demoStore.getOrders();
+      const list = req.user.role === "admin" ? orders : orders.filter((o) => String(o.user) === String(req.user._id));
+      return res.json({ success: true, count: list.length, data: list });
+    }
     const filter = req.user.role === "admin" ? {} : { user: req.user._id };
     const orders = await Order.find(filter).sort({ createdAt: -1 });
     res.json({ success: true, count: orders.length, data: orders });

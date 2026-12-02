@@ -65,9 +65,11 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 
 // Generate JWT
 userSchema.methods.getSignedJwtToken = function () {
-  return jwt.sign({ id: this._id, role: this.role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-  });
+  return jwt.sign(
+    { id: this._id, role: this.role },
+    process.env.JWT_SECRET || "flowercycle_jwt_secret_key_2026",
+    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+  );
 };
 
 module.exports = mongoose.model("User", userSchema);
