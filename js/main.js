@@ -26,8 +26,19 @@ if (menuToggle && mainNav) {
 
     if (navDash) navDash.href = dashHref;
     if (navLogin) {
-      navLogin.textContent = user?.role === "customer" ? "My Orders" : "Portal";
-      navLogin.href = dashHref;
+      if (user?.role === "customer") {
+        navLogin.textContent = "My Orders";
+        navLogin.href = "shop.html?orders=1";
+        if (window.location.pathname.includes("shop.html")) {
+          navLogin.addEventListener("click", (e) => {
+            e.preventDefault();
+            window.dispatchEvent(new CustomEvent("fc:openOrders"));
+          });
+        }
+      } else {
+        navLogin.textContent = "Portal";
+        navLogin.href = dashHref;
+      }
     }
     if (navRegister) navRegister.style.display = "none";
   } else {

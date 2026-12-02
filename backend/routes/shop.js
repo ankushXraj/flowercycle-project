@@ -501,6 +501,12 @@ router.get("/orders", protect, async (req, res) => {
 // PATCH /api/shop/orders/:id/status — Admin updates order status
 router.patch("/orders/:id/status", protect, authorize("admin"), async (req, res) => {
   try {
+    if (!demoStore.isDbConnected()) {
+      const order = demoStore.getOrders().find((o) => String(o._id) === String(req.params.id));
+      if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+      order.orderStatus = req.body.orderStatus;
+      return res.json({ success: true, data: order });
+    }
     const order = await Order.findById(req.params.id);
     if (!order) {
       return res.status(404).json({ success: false, message: "Order not found" });

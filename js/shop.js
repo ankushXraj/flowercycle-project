@@ -1,6 +1,7 @@
 // ── FlowerCycle E-Commerce Shop, Cart & Checkout ───────────
 const $ = (id) => document.getElementById(id);
 const CART_KEY = "fcShopCart";
+const LOCAL_ORDERS_KEY = "fcLocalOrders";
 const FREE_DELIVERY_MIN = 499;
 const DELIVERY_FEE = 49;
 
@@ -415,6 +416,12 @@ $("checkoutForm").addEventListener("submit", async (e) => {
     });
 
     const order = res.data;
+    try {
+      const savedOrders = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
+      const filtered = savedOrders.filter((o) => o.orderId !== order.orderId);
+      filtered.unshift(order);
+      localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(filtered.slice(0, 30)));
+    } catch {}
     cart = [];
     localStorage.removeItem(CART_KEY);
     renderCart();
@@ -456,8 +463,24 @@ async function openOrdersModal() {
   $("ordersModal").classList.add("show");
   $("myOrdersBody").innerHTML = `<p class="muted">Loading your orders...</p>`;
   try {
-    const res = await api.getOrders();
-    const orders = res.data || [];
+    let orders = [];
+    try {
+      const res = await api.getOrders();
+      orders = res.data || [];
+    } catch {}
+
+    // Merge browser-persisted demo orders (critical for stateless serverless containers)
+    try {
+      const user = api.getUser();
+      const localOrders = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
+      localOrders.forEach((lo) => {
+        const sameUser = !lo.user || !user || String(lo.user) === String(user.id || user._id);
+        if (sameUser && !orders.some((o) => o.orderId === lo.orderId)) {
+          orders.unshift(lo);
+        }
+      });
+    } catch {}
+
     if (orders.length === 0) {
       $("myOrdersBody").innerHTML = `<div class="empty-state">You haven't placed any orders yet.</div>`;
       return;
@@ -466,10 +489,10 @@ async function openOrdersModal() {
       .map(
         (o) => `<div class="fin-breakdown-box" style="margin-bottom:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <div><b>${esc(o.orderId)}</b> <small class="muted">· ${new Date(o.createdAt).toLocaleDateString("en-IN")}</small></div>
+            <div><b style="color:var(--cream,#F1EDE2)">${esc(o.orderId)}</b> <small class="muted">· ${new Date(o.createdAt).toLocaleDateString("en-IN")}</small></div>
             <span class="status collected">${esc(o.orderStatus)}</span>
           </div>
-          <p style="font-size:12px;color:#4f6055;margin-bottom:6px">${o.items.map((i) => `${esc(i.name)} (${esc(i.packSize)}) × ${i.quantity}`).join(", ")}</p>
+          <p style="font-size:12.5px;color:var(--sage-light,#b8c9be);margin-bottom:6px">${(o.items || []).map((i) => `${esc(i.name)} (${esc(i.packSize)}) × ${i.quantity}`).join(", ")}</p>
           <div style="display:flex;justify-content:space-between;font-size:12px">
             <span class="muted">${esc(o.paymentMethod)}</span>
             <strong class="fin-green">${money(o.totalAmountINR)}</strong>
@@ -483,6 +506,10 @@ async function openOrdersModal() {
 }
 
 $("openMyOrdersBtn").addEventListener("click", openOrdersModal);
+window.addEventListener("fc:openOrders", openOrdersModal);
+if (new URLSearchParams(location.search).get("orders") === "1") {
+  setTimeout(openOrdersModal, 250);
+}
 $("closeDetailModal").addEventListener("click", () => $("detailModal").classList.remove("show"));
 $("closeCheckoutModal").addEventListener("click", () => $("checkoutModal").classList.remove("show"));
 $("cancelCheckoutBtn").addEventListener("click", () => $("checkoutModal").classList.remove("show"));

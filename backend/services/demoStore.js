@@ -210,6 +210,37 @@ function ensureInitialized() {
           notes: `Estimated economics for ${r.requestId}`,
         };
       });
+      demoOrders = [
+        {
+          _id: "demo_ord_1",
+          orderId: "ORD26110001",
+          user: "demo_user_customer",
+          customerName: "Aarav Sharma",
+          phone: "9876543299",
+          deliveryAddress: "B-42, Sector 62, Noida, UP 201309",
+          items: [
+            {
+              product: "SH1001",
+              productId: "SH1001",
+              name: "Sacred Sandalwood Flower Agarbatti",
+              category: "Natural Incense Sticks",
+              variant: "Sandalwood",
+              packSize: "100g (50 Sticks)",
+              unitPrice: 95,
+              quantity: 2,
+              lineTotal: 190,
+              image: "assets/products/incense-sandalwood.jpg",
+            },
+          ],
+          subtotalINR: 190,
+          deliveryChargeINR: 49,
+          totalAmountINR: 239,
+          paymentMethod: "Cash on Delivery (COD)",
+          paymentStatus: "COD Pending",
+          orderStatus: "Delivered",
+          createdAt: "2026-11-26T10:00:00.000Z",
+        },
+      ];
     }
   } catch (err) {
     console.warn("demoStore dataset load notice:", err.message);

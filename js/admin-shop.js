@@ -30,6 +30,16 @@ async function loadAll() {
     shopProducts = prodRes.data || [];
     shopOrders = ordRes.data || [];
 
+    // Merge browser-persisted demo orders if running across stateless serverless containers
+    try {
+      const localOrders = JSON.parse(localStorage.getItem("fcLocalOrders") || "[]");
+      localOrders.forEach((lo) => {
+        if (!shopOrders.some((o) => o.orderId === lo.orderId)) {
+          shopOrders.unshift(lo);
+        }
+      });
+    } catch {}
+
     const allProdsRes = await api.getShopProducts({ includeDisabled: "true" });
     const allProds = allProdsRes.data || [];
 
@@ -187,9 +197,28 @@ $("asOrderRows").addEventListener("change", async (e) => {
   if (!oid) return;
   try {
     await api.updateOrderStatus(oid, e.target.value);
+    try {
+      const localOrders = JSON.parse(localStorage.getItem("fcLocalOrders") || "[]");
+      const match = localOrders.find((o) => String(o._id) === String(oid));
+      if (match) {
+        match.orderStatus = e.target.value;
+        localStorage.setItem("fcLocalOrders", JSON.stringify(localOrders));
+      }
+    } catch {}
     toast("Order status updated.");
     await loadAll();
   } catch (err) {
+    try {
+      const localOrders = JSON.parse(localStorage.getItem("fcLocalOrders") || "[]");
+      const match = localOrders.find((o) => String(o._id) === String(oid));
+      if (match) {
+        match.orderStatus = e.target.value;
+        localStorage.setItem("fcLocalOrders", JSON.stringify(localOrders));
+        toast("Order status updated.");
+        await loadAll();
+        return;
+      }
+    } catch {}
     toast("Failed to update order status.");
   }
 });
