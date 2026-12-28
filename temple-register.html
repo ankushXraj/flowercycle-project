@@ -4,74 +4,70 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Temple Registration | FlowerCycle Waste to Wealth</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="auth-body">
 
   <div class="auth-header-bar">
     <a class="back-home" href="index.html">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
       <span>Back to Home</span>
     </a>
-    <a class="brand" href="index.html" style="font-size:15px">
-      <span class="brand-mark">✿</span>
-      <span>Flower<span class=brand-accent>Cycle</span></span>
+    <a class="brand" href="index.html" style="font-size:16px">
+      <span class="brand-mark">FC</span>
+      <span>Flower<span class="brand-accent">Cycle</span></span>
     </a>
   </div>
 
   <main class="auth-layout">
-    <!-- Visual Showcase Column -->
     <section class="auth-visual">
-      <div class="auth-flower" aria-hidden="true">✿</div>
-
-      <div class="auth-visual-top">
-        <span class="eyebrow light"><span class="dot"></span> JOIN OUR GREEN TEMPLE NETWORK</span>
+      <div>
+        <img class="auth-visual-photo" src="images/shop-incense-variety.jpg" alt="Finished natural temple incense varieties">
+        <span class="eyebrow light"><span class="dot"></span> Green Temple Network</span>
         <h1>Honoring Faith,<br><em>Preserving Rivers.</em></h1>
-        <p>Register your temple trust to request doorstep flower pickups, follow each batch through solar drying, and receive eco-impact rewards.</p>
+        <p>Register your temple trust to schedule doorstep flower pickups, follow each batch through solar drying, and track reward value.</p>
       </div>
 
       <div class="auth-benefits">
         <div class="auth-benefit-item">
-          <span class="icon">🚚</span>
+          <span class="icon">01</span>
           <div>
             <b>Scheduled Doorstep Collection</b>
-            <small>Breathable crates provided for segregrated marigold, rose &amp; jasmine waste.</small>
+            <small>Breathable crates provided for segregated marigold, rose, and jasmine waste.</small>
           </div>
         </div>
 
         <div class="auth-benefit-item">
-          <span class="icon">📊</span>
+          <span class="icon">02</span>
           <div>
             <b>Digital Waste &amp; Yield Logs</b>
-            <small>Live tracking of usable petals, moisture loss, and eco-product value generated.</small>
+            <small>Clear tracking of usable petals, moisture loss, and eco-product value.</small>
           </div>
         </div>
 
         <div class="auth-benefit-item">
-          <span class="icon">🎖️</span>
+          <span class="icon">03</span>
           <div>
-            <b>Certified Green Shrine Status</b>
-            <small>Verifiable zero-landfill certificates honoring your environmental pledge.</small>
+            <b>Transparent Temple Rewards</b>
+            <small>View accumulated impact metrics and payout calculations per batch.</small>
           </div>
         </div>
       </div>
 
       <div class="auth-visual-quote">
-        <span>🛕</span>
-        <span>"Every floral offering given with devotion finds sustainable rebirth in sacred incense and soil nutrients."</span>
+        "Every floral offering given with devotion finds sustainable rebirth in incense and organic compost."
       </div>
     </section>
 
-    <!-- Registration Form Column -->
     <section class="auth-panel">
       <a class="brand auth-brand" href="index.html">
-        <span class="brand-mark">✿</span>
-        <span>Flower<span class=brand-accent>Cycle</span><small>WASTE TO WORTH</small></span>
+        <span class="brand-mark">FC</span>
+        <span>Flower<span class="brand-accent">Cycle</span><small>WASTE TO WORTH</small></span>
       </a>
 
       <h2>Temple Registration</h2>
-      <p class="muted">Fill in your temple and administrator details to create your dedicated portal workspace.</p>
+      <p class="muted">Enter your temple and coordinator details to create a portal account.</p>
 
       <form id="templeRegisterForm">
         <div class="auth-form-grid">
@@ -85,7 +81,7 @@
           <div class="form-group">
             <label for="contactPerson">Contact Person *</label>
             <div class="auth-input-wrap">
-              <input id="contactPerson" name="contactPerson" required maxlength="70" placeholder="e.g. Ramesh Chandra (Manager)">
+              <input id="contactPerson" name="contactPerson" required maxlength="70" placeholder="e.g. Ramesh Chandra">
             </div>
           </div>
 
@@ -114,20 +110,20 @@
             <label for="templePassword">Create Password *</label>
             <div class="auth-input-wrap">
               <input id="templePassword" name="templePassword" type="password" minlength="6" required class="has-toggle" placeholder="Minimum 6 characters" autocomplete="new-password">
-              <button type="button" class="pw-toggle-btn" id="toggleRegisterPasswordBtn" aria-label="Toggle password visibility" title="Show/Hide password">👁️</button>
+              <button type="button" class="pw-toggle-btn" id="toggleRegisterPasswordBtn" aria-label="Toggle password visibility">Show</button>
             </div>
           </div>
         </div>
 
         <button class="btn btn-primary full" type="submit">
           <span>Complete Temple Registration</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
 
         <div class="auth-msg-box" id="registerMessage"></div>
 
         <p class="form-note">
-          Your temple data is protected by FlowerCycle privacy &amp; security standards.<br>
+          Your temple data is protected by FlowerCycle privacy standards.<br>
           Already registered? <a href="login.html">Sign in to your portal</a>
         </p>
       </form>
