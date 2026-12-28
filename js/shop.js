@@ -232,8 +232,8 @@ function openProductDetail(prod) {
       <div>
         <span class="record-type">${esc(prod.category)}</span>
         <span class="record-type" style="margin-left:6px">${esc(prod.variant)}</span>
-        <p style="margin:14px 0;font-size:13.5px;line-height:1.7;color:var(--sage,#789080)">${esc(prod.description)}</p>
-        <p class="muted">Product ID: <b style="color:var(--gold,#D6B77A)">${esc(prod.productId)}</b> · Stock: <b>${prod.stockQuantity} units</b></p>
+        <p style="margin:14px 0;font-size:13.5px;line-height:1.7;color:var(--text-muted)">${esc(prod.description)}</p>
+        <p class="muted">Product ID: <b style="color:var(--olive)">${esc(prod.productId)}</b> · Stock: <b>${prod.stockQuantity} units</b></p>
 
         <div class="form-field" style="margin-top:14px">
           <label for="detailSizeSelect">Select Pack Size / Variant</label>
@@ -248,7 +248,7 @@ function openProductDetail(prod) {
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:12px">
-          <div><small class="muted">Demo Price</small><strong id="detailLivePrice" style="display:block;font-size:24px;color:var(--gold,#D6B77A)">${money(sizes[0].price)}</strong></div>
+          <div><small class="muted">Demo Price</small><strong id="detailLivePrice" style="display:block;font-size:24px;font-family:'Fraunces',serif;color:var(--terracotta)">${money(sizes[0].price)}</strong></div>
           <button type="button" class="btn btn-primary" id="detailAddBtn" ${prod.stockQuantity <= 0 ? "disabled" : ""}>+ Add to Cart</button>
         </div>
       </div>
@@ -489,10 +489,10 @@ async function openOrdersModal() {
       .map(
         (o) => `<div class="fin-breakdown-box" style="margin-bottom:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <div><b style="color:var(--cream,#F1EDE2)">${esc(o.orderId)}</b> <small class="muted">· ${new Date(o.createdAt).toLocaleDateString("en-IN")}</small></div>
+            <div><b style="color:var(--text)">${esc(o.orderId)}</b> <small class="muted">· ${new Date(o.createdAt).toLocaleDateString("en-IN")}</small></div>
             <span class="status collected">${esc(o.orderStatus)}</span>
           </div>
-          <p style="font-size:12.5px;color:var(--sage-light,#b8c9be);margin-bottom:6px">${(o.items || []).map((i) => `${esc(i.name)} (${esc(i.packSize)}) × ${i.quantity}`).join(", ")}</p>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px">${(o.items || []).map((i) => `${esc(i.name)} (${esc(i.packSize)}) × ${i.quantity}`).join(", ")}</p>
           <div style="display:flex;justify-content:space-between;font-size:12px">
             <span class="muted">${esc(o.paymentMethod)}</span>
             <strong class="fin-green">${money(o.totalAmountINR)}</strong>
