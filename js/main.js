@@ -59,7 +59,7 @@ if (menuToggle && mainNav) {
   }
 })();
 
-// ── Homepage Environmental Impact Counters ──────────────────
+// ── Homepage Environmental Impact Odometer (0-9 Reel Roll on Scroll) ──
 (async function initImpactSection() {
   const recycledEl = document.getElementById("impactRecycled");
   const templesEl = document.getElementById("impactTemples");
@@ -68,6 +68,95 @@ if (menuToggle && mainNav) {
   const badgeEl = document.getElementById("impactSourceBadge");
 
   if (!recycledEl || !templesEl || !requestsEl || !productsEl) return;
+
+  const counters = [recycledEl, templesEl, requestsEl, productsEl];
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let hasEnteredView = false;
+
+  const buildOdometerMarkup = (el, formattedStr, suffix) => {
+    const digitsStrip = "01234567890123456789";
+    let html = "";
+    let colIdx = 0;
+
+    for (const ch of formattedStr) {
+      if (ch >= "0" && ch <= "9") {
+        let drumHtml = "";
+        for (let k = 0; k < digitsStrip.length; k++) {
+          drumHtml += `<span>${digitsStrip[k]}</span>`;
+        }
+        const delayMs = colIdx * 90;
+        const durationMs = 980 + colIdx * 140;
+        html += `<span class="odo-digit" data-target-digit="${ch}" data-col="${colIdx}"><span class="odo-drum" style="transition: transform ${durationMs}ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms">${drumHtml}</span></span>`;
+        colIdx++;
+      } else {
+        html += `<span class="odo-sep">${ch}</span>`;
+      }
+    }
+
+    if (suffix) {
+      html += `<span class="odo-suffix">${suffix}</span>`;
+    }
+    el.innerHTML = html;
+  };
+
+  const rollOdometerToTarget = (el) => {
+    const target = Math.max(0, Math.round(Number(el.dataset.target || 0)));
+    if (el.dataset.rolledTarget === String(target)) return;
+    el.dataset.rolledTarget = String(target);
+    const suffix = el.dataset.suffix || "";
+    const formatted = target.toLocaleString("en-US");
+
+    if (prefersReduced) {
+      el.textContent = formatted + suffix;
+      return;
+    }
+
+    buildOdometerMarkup(el, formatted, suffix);
+    // Force initial layout at 0 across a paint frame before triggering CSS reel transition
+    void el.offsetHeight;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.querySelectorAll(".odo-digit").forEach((digitWrap, idx) => {
+          const digit = Number(digitWrap.dataset.targetDigit || 0);
+          const drum = digitWrap.querySelector(".odo-drum");
+          if (!drum) return;
+          const stepOffset = idx === 0 && digit > 2 ? digit : digit + 10;
+          const pct = -(stepOffset * 100) / 20;
+          drum.style.transform = `translateY(${pct}%)`;
+        });
+      });
+    });
+  };
+
+  // Pre-seed drums at 0 so the reel visibly winds up when user scrolls in
+  if (!prefersReduced) {
+    counters.forEach((el) => {
+      const target = Math.max(0, Math.round(Number(el.dataset.target || 0)));
+      const suffix = el.dataset.suffix || "";
+      buildOdometerMarkup(el, target.toLocaleString("en-US"), suffix);
+    });
+  }
+
+  const impactSection = document.getElementById("impact");
+  if ("IntersectionObserver" in window && impactSection) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          hasEnteredView = true;
+          counters.forEach(rollOdometerToTarget);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16 }
+    );
+    observer.observe(impactSection);
+  } else {
+    hasEnteredView = true;
+    counters.forEach(rollOdometerToTarget);
+  }
 
   let isLive = false;
   try {
@@ -91,41 +180,9 @@ if (menuToggle && mainNav) {
       : "Sample prototype metrics";
   }
 
-  const counters = [recycledEl, templesEl, requestsEl, productsEl];
-  const animateCounter = (el) => {
-    const target = Number(el.dataset.target || 0);
-    const suffix = el.dataset.suffix || "";
-    const duration = 1100;
-    const start = performance.now();
-
-    const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const value = Math.round(target * eased);
-      el.textContent = value.toLocaleString() + suffix;
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-
-  const impactSection = document.getElementById("impact");
-  if ("IntersectionObserver" in window && impactSection) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          counters.forEach(animateCounter);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(impactSection);
-  } else {
-    counters.forEach((el) => {
-      el.textContent =
-        Number(el.dataset.target || 0).toLocaleString() +
-        (el.dataset.suffix || "");
-    });
+  // If API returned live numbers after section already scrolled in, animate to updated values
+  if (isLive && hasEnteredView) {
+    counters.forEach(rollOdometerToTarget);
   }
 })();
 
