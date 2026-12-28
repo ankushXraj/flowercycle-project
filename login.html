@@ -4,86 +4,82 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In | FlowerCycle Waste to Wealth</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="auth-body">
 
   <div class="auth-header-bar">
     <a class="back-home" href="index.html">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
       <span>Back to Home</span>
     </a>
-    <a class="brand" href="index.html" style="font-size:15px">
-      <span class="brand-mark">✿</span>
-      <span>Flower<span class=brand-accent>Cycle</span></span>
+    <a class="brand" href="index.html" style="font-size:16px">
+      <span class="brand-mark">FC</span>
+      <span>Flower<span class="brand-accent">Cycle</span></span>
     </a>
   </div>
 
   <main class="auth-layout">
-    <!-- Visual Showcase Column -->
+    <!-- Olive Editorial Visual Column -->
     <section class="auth-visual">
-      <div class="auth-flower" aria-hidden="true">✿</div>
-
-      <div class="auth-visual-top">
-        <span class="eyebrow light"><span class="dot"></span> SUSTAINABLE CIRCULAR PORTAL</span>
-        <h1>Every offering<br>finds a <em>divine purpose.</em></h1>
-        <p>Sign in to manage temple floral collections, track zero-waste solar processing, and access verifiable environmental records.</p>
+      <div>
+        <img class="auth-visual-photo" src="images/about-sustainability.jpg" alt="Fresh marigold and rose temple offerings prepared for recycling">
+        <span class="eyebrow light"><span class="dot"></span> Circular Temple Portal</span>
+        <h1>Every offering<br>finds a <em>second purpose.</em></h1>
+        <p>Sign in to schedule temple pickups, review petal segregation weights, and track sustainable product conversion.</p>
       </div>
 
       <div class="auth-benefits">
         <div class="auth-benefit-item">
-          <span class="icon">🛕</span>
+          <span class="icon">01</span>
           <div>
             <b>Verified Temple Network</b>
-            <small>Direct pickup dispatch, automated GPS alerts &amp; weight confirmation.</small>
+            <small>Direct pickup scheduling and confirmed batch weights.</small>
           </div>
         </div>
 
         <div class="auth-benefit-item">
-          <span class="icon">♻️</span>
+          <span class="icon">02</span>
           <div>
-            <b>100% Circular Upcycling</b>
-            <small>Sun-cured floral processing into agarbatti, gulal &amp; vermicompost.</small>
+            <b>Circular Upcycling</b>
+            <small>Sun-cured processing into incense, gulal, and vermicompost.</small>
           </div>
         </div>
 
         <div class="auth-benefit-item">
-          <span class="icon">🛡️</span>
+          <span class="icon">03</span>
           <div>
-            <b>Role-Based Security</b>
-            <small>Dedicated workspaces for Temples, Fleet Drivers, and Plant Admins.</small>
+            <b>Role-Based Workspaces</b>
+            <small>Dedicated portals for Temples, Fleet, Processing, and Admins.</small>
           </div>
         </div>
       </div>
 
       <div class="auth-visual-quote">
-        <span>🌸</span>
-        <span>"Transforming temple offerings into eco-products preserves sacred rivers and livelihoods."</span>
+        "Transforming temple offerings into eco-products preserves sacred rivers and local livelihoods."
       </div>
     </section>
 
-    <!-- Interactive Form Column -->
+    <!-- Oat Form Column -->
     <section class="auth-panel">
       <a class="brand auth-brand" href="index.html">
-        <span class="brand-mark">✿</span>
-        <span>Flower<span class=brand-accent>Cycle</span><small>WASTE TO WORTH</small></span>
+        <span class="brand-mark">FC</span>
+        <span>Flower<span class="brand-accent">Cycle</span><small>WASTE TO WORTH</small></span>
       </a>
 
       <h2>Welcome back</h2>
-      <p class="muted">Select your portal role and enter your verified credentials to access your dashboard.</p>
+      <p class="muted">Select your portal role and enter your credentials to continue.</p>
 
-      <!-- Quick Role Selection Tabs -->
       <div class="role-tabs" id="roleTabs">
-        <button type="button" class="role-chip active" data-role="temple">🛕 Temple</button>
-        <button type="button" class="role-chip" data-role="admin">🛡️ Admin</button>
-        <button type="button" class="role-chip" data-role="customer">🛍️ Customer</button>
-        <button type="button" class="role-chip" data-role="collection">🚚 Collection Team</button>
-        <button type="button" class="role-chip" data-role="processing">🏭 Processing Unit</button>
+        <button type="button" class="role-chip active" data-role="temple">Temple</button>
+        <button type="button" class="role-chip" data-role="admin">Admin</button>
+        <button type="button" class="role-chip" data-role="customer">Customer</button>
+        <button type="button" class="role-chip" data-role="collection">Collection Team</button>
+        <button type="button" class="role-chip" data-role="processing">Processing Unit</button>
       </div>
 
       <form id="loginForm">
-        <!-- Hidden select kept perfectly in sync with pills for 100% backend/form compatibility -->
         <div class="form-group" style="margin-bottom:6px">
           <label for="role">Portal Account Type</label>
           <select id="role" name="role" required>
@@ -98,33 +94,32 @@
         <div class="form-group">
           <label for="email">Email address</label>
           <div class="auth-input-wrap">
-            <input type="email" id="email" name="email" placeholder="e.g. kashi@temple.org" required autocomplete="email">
+            <input type="email" id="email" name="email" placeholder="e.g. kashi@temple.com" required autocomplete="email">
           </div>
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <div class="auth-input-wrap">
-            <input type="password" id="password" name="password" class="has-toggle" placeholder="Enter your secret password" required autocomplete="current-password">
-            <button type="button" class="pw-toggle-btn" id="togglePasswordBtn" aria-label="Toggle password visibility" title="Show/Hide password">👁️</button>
+            <input type="password" id="password" name="password" class="has-toggle" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">Show</button>
           </div>
         </div>
 
         <button class="btn btn-primary full" type="submit">
           <span>Sign In to Portal</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
 
         <div class="auth-msg-box" id="loginMessage"></div>
 
-        <!-- Quick 1-Click Demo Credentials for Evaluators -->
         <div class="auth-demo-box">
           <b>Quick Demo Credentials (Click to fill):</b>
           <div class="demo-chips">
-            <button type="button" class="demo-chip" data-email="admin@flowercycle.com" data-pw="admin123" data-role="admin">🛡️ Admin</button>
-            <button type="button" class="demo-chip" data-email="kashi@temple.com" data-pw="temple123" data-role="temple">🛕 Temple</button>
-            <button type="button" class="demo-chip" data-email="team@flowercycle.com" data-pw="team123" data-role="collection">🚚 Collection</button>
-            <button type="button" class="demo-chip" data-email="customer@flowercycle.com" data-pw="customer123" data-role="customer">🛍️ Customer</button>
+            <button type="button" class="demo-chip" data-email="admin@flowercycle.com" data-pw="admin123" data-role="admin">Admin</button>
+            <button type="button" class="demo-chip" data-email="kashi@temple.com" data-pw="temple123" data-role="temple">Temple</button>
+            <button type="button" class="demo-chip" data-email="team@flowercycle.com" data-pw="team123" data-role="collection">Collection</button>
+            <button type="button" class="demo-chip" data-email="customer@flowercycle.com" data-pw="customer123" data-role="customer">Customer</button>
           </div>
         </div>
 
