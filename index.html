@@ -19,6 +19,13 @@
   </script>
 </head>
 <body class="home-body editorial-body">
+<canvas id="gravity3dCanvas" class="gravity-3d-canvas" aria-hidden="true"></canvas>
+
+<!-- Live Minimal Physics Telemetry Pill -->
+<button type="button" class="physics-live-pill" id="physicsHudBtn" title="Click to scatter 3D particles with an impulse">
+  <span class="physics-dot"></span>
+  <span id="physicsHudState">01 • HERO CLUSTER · MOVE CURSOR</span>
+</button>
 
 <header class="site-header editorial-header" id="siteHeader">
   <a class="brand" href="index.html">
@@ -46,16 +53,16 @@
 </header>
 
 <main class="editorial-main">
-  <!-- ── 1. Multi-Plane Editorial Hero (Below-the-Fold Tension) ── -->
+  <!-- ── 1. Interactive 3D Physics Editorial Hero ── -->
   <section class="hero-editorial" id="heroStage">
-    <div class="hero-editorial-top" data-parallax="0.12">
-      <span class="stamp-badge">Circular Temple Ecology</span>
+    <div class="hero-editorial-top">
+      <span class="stamp-badge">Circular Temple Ecology • Real-Time 3D</span>
       <h1 class="display-title">
         FROM SACRED<br>
         <span>FLOWERS</span>
       </h1>
       <p class="hero-editorial-sub">
-        Real circular recovery that honors devotion — rescuing temple marigold, rose, and jasmine from rivers to craft natural incense, gulal, and organic compost.
+        Real circular recovery that honors devotion — rescuing temple marigold, rose, and jasmine from rivers to craft charcoal-free incense, herbal gulal, and fertile organic compost.
       </p>
       <div class="hero-editorial-actions">
         <a class="btn btn-primary btn-roll" href="temple-register.html">
@@ -67,19 +74,17 @@
       </div>
     </div>
 
-    <!-- Multi-Layer Dark 3D Flower Stage with Peeking Product Hotspots -->
+    <!-- Floating Asymmetric Eco-Product Anchors over 3D Stage -->
     <div class="hero-panorama-stage">
-      <div class="hero-backdrop-photo" data-parallax="-0.06">
-        <img class="hero-fallback-photo" src="images/about-sustainability.jpg" alt="Dark botanical temple flower recycling sanctuary">
-        <canvas id="heroFlowerCanvas" class="hero-3d-canvas" aria-label="Interactive 3D dark botanical sacred flower"></canvas>
-        <div class="hero-3d-vignette" aria-hidden="true"></div>
-        <div class="hero-3d-meta" id="hero3dMeta">
-          <b>Dark 3D FlowerCycle</b>
-          <span>GLB • PBR Normal Map • Instancing • Volumetric Clouds • GI • SSR • Particles • Bloom</span>
+      <div class="hero-stage-spacer" aria-hidden="true">
+        <div class="hero-physics-specs">
+          <div><small>SOLVER</small><b>Verlet • 4 Sub-Steps</b></div>
+          <div><small>RESTITUTION</small><b>0.65 Floor Bounce</b></div>
+          <div><small>SHADER PIPELINE</small><b>PBR · Normal Map · GI · SSR · Bloom</b></div>
         </div>
       </div>
 
-      <div class="hero-bags-cluster" data-parallax="0.15">
+      <div class="hero-bags-cluster" data-parallax="0.12">
         <a href="shop.html?category=Natural+Incense+Sticks" class="hero-hotspot-card card-left">
           <div class="hotspot-tag">
             <span class="hotspot-dot"></span>
