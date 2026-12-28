@@ -2510,73 +2510,27 @@ tbody tr:hover {
   transform: translateY(-22px);
 }
 
-/* Fullscreen Interactive Verlet 3D Physics & Sacred Flower Canvas */
-.gravity-3d-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1;
-  pointer-events: none;
-  display: block;
-}
-
-.physics-live-pill {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 24;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 13px;
-  border-radius: var(--radius-sm);
-  background: rgba(20, 31, 22, 0.9);
-  border: 1px solid rgba(244, 239, 230, 0.18);
-  color: #F4EFE6;
-  font-family: 'Work Sans', sans-serif;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(10, 18, 12, 0.25);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.physics-live-pill:hover {
-  border-color: var(--terracotta);
-  transform: translateY(-2px);
-}
-
-.physics-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #D97A58;
-  animation: hotspotPulse 1.6s ease-in-out infinite;
-}
-
 /* 1. Multi-Plane Editorial Hero */
 .hero-editorial {
-  background: transparent;
-  padding: 46px 0 36px;
-  min-height: 92vh;
+  background: var(--bg);
+  padding: 52px 0 0;
+  min-height: 105vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   text-align: center;
   position: relative;
+  overflow: hidden;
   border-bottom: 1px solid var(--line-strong);
 }
 
 .hero-editorial-top {
-  max-width: 1020px;
+  max-width: 1060px;
   padding: 0 6%;
-  margin: 0 auto 24px;
-  position: relative;
+  margin: 0 auto 28px;
   z-index: 2;
+  will-change: transform;
 }
 
 .display-title {
@@ -2588,7 +2542,6 @@ tbody tr:hover {
   text-transform: uppercase;
   color: var(--text);
   margin: 18px 0 18px;
-  text-shadow: 0 1px 0 rgba(244, 239, 230, 0.65);
 }
 
 .display-title span {
@@ -2603,9 +2556,6 @@ tbody tr:hover {
   font-size: 15.5px;
   line-height: 1.7;
   color: var(--text-muted);
-  background: rgba(244, 239, 230, 0.72);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
 }
 
 .hero-editorial-actions {
@@ -2619,43 +2569,51 @@ tbody tr:hover {
 .hero-panorama-stage {
   position: relative;
   width: 100%;
-  margin: 28px 0 0;
+  margin: 12px 0 0;
+  padding-top: 16px;
+}
+
+.hero-backdrop-photo {
+  width: 100%;
+  height: 500px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #1A281C 0%, #0E1610 58%, #080D09 100%);
+  border-top: 1px solid var(--line-strong);
+  will-change: transform;
+}
+
+.hero-backdrop-photo img.hero-fallback-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  filter: saturate(0.75) brightness(0.4) contrast(1.1);
+  pointer-events: none;
+}
+
+.hero-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  cursor: grab;
+}
+
+.hero-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.hero-3d-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, transparent 32%, rgba(8, 13, 9, 0.72) 100%);
+  pointer-events: none;
   z-index: 2;
-}
-
-.hero-stage-spacer {
-  max-width: 1060px;
-  margin: 0 auto 20px;
-  padding: 0 6%;
-  display: flex;
-  justify-content: center;
-}
-
-.hero-physics-specs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  padding: 10px 20px;
-  background: rgba(20, 31, 22, 0.92);
-  color: #F4EFE6;
-  border: 1px solid rgba(244, 239, 230, 0.16);
-  border-radius: var(--radius-md);
-}
-
-.hero-physics-specs small {
-  display: block;
-  font-size: 9.5px;
-  letter-spacing: 1.2px;
-  color: #AEB9AD;
-  font-weight: 600;
-}
-
-.hero-physics-specs b {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #F4EFE6;
 }
 
 .hero-bags-cluster {
@@ -2665,11 +2623,15 @@ tbody tr:hover {
   align-items: flex-end;
   gap: 32px;
   max-width: 1060px;
-  margin: 10px auto 0;
+  margin: -210px auto 32px;
   padding: 0 6%;
   z-index: 3;
   pointer-events: none;
   will-change: transform;
+}
+
+.hero-bags-cluster .hero-hotspot-card {
+  pointer-events: auto;
 }
 
 .hero-bags-cluster .hero-hotspot-card {
@@ -3114,11 +3076,58 @@ tbody tr:hover {
 
 .impact-ledger-cell .impact-num {
   color: var(--olive);
-  font-size: clamp(34px, 3.6vw, 48px);
-  margin-bottom: 8px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(46px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
 }
 
-.impact-ledger-cell span {
+.impact-ledger-cell .impact-num .odo-digit {
+  display: inline-block;
+  font-size: inherit;
+  color: inherit;
+  height: 1.05em;
+  line-height: 1.05em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.impact-ledger-cell .impact-num .odo-drum {
+  display: flex;
+  flex-direction: column;
+  font-size: inherit;
+  color: inherit;
+  will-change: transform;
+  transform: translateY(0%);
+  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.impact-ledger-cell .impact-num .odo-drum > span {
+  display: block;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  height: 1.05em;
+  line-height: 1.05em;
+  text-align: center;
+}
+
+.impact-ledger-cell .impact-num .odo-sep,
+.impact-ledger-cell .impact-num .odo-suffix {
+  display: inline-block;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  line-height: 1.05em;
+  white-space: pre;
+}
+
+.impact-ledger-cell > span {
   display: block;
   font-weight: 700;
   font-size: 14px;
@@ -3341,7 +3350,7 @@ tbody tr:hover {
 
 @media (max-width: 960px) {
   .hero-bags-cluster {
-    margin-top: 12px;
+    margin-top: -80px;
     justify-content: center;
   }
   .belief-band {
@@ -3375,16 +3384,13 @@ tbody tr:hover {
     min-height: auto;
     padding-top: 42px;
   }
+  .hero-backdrop-photo {
+    height: 320px;
+  }
   .hero-bags-cluster {
     flex-direction: column;
     align-items: center;
-    margin-top: 16px;
-  }
-  .physics-live-pill {
-    left: 12px;
-    bottom: 12px;
-    font-size: 9.5px;
-    padding: 6px 10px;
+    margin-top: -48px;
   }
   .hero-hotspot-card {
     width: 100%;
