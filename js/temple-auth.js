@@ -76,7 +76,7 @@ function setupPasswordToggle(btnId, inputId) {
       e.preventDefault();
       const isPw = input.type === "password";
       input.type = isPw ? "text" : "password";
-      btn.textContent = isPw ? "🙈" : "👁️";
+      btn.textContent = isPw ? "Hide" : "Show";
       btn.title = isPw ? "Hide password" : "Show password";
     });
   }
