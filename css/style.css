@@ -2513,11 +2513,11 @@ tbody tr:hover {
 /* 1. Multi-Plane Editorial Hero */
 .hero-editorial {
   background: var(--bg);
-  padding: 52px 0 0;
-  min-height: 105vh;
+  padding: 0;
+  min-height: auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   text-align: center;
   position: relative;
@@ -2526,9 +2526,16 @@ tbody tr:hover {
 }
 
 .hero-editorial-top {
+  width: 100%;
   max-width: 1060px;
-  padding: 0 6%;
-  margin: 0 auto 28px;
+  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
+  padding: 36px 6% 56px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   z-index: 2;
   will-change: transform;
 }
@@ -2569,8 +2576,8 @@ tbody tr:hover {
 .hero-panorama-stage {
   position: relative;
   width: 100%;
-  margin: 12px 0 0;
-  padding-top: 16px;
+  margin: 0;
+  padding-top: 0;
 }
 
 .hero-backdrop-photo {
@@ -3382,7 +3389,11 @@ tbody tr:hover {
 @media (max-width: 640px) {
   .hero-editorial {
     min-height: auto;
-    padding-top: 42px;
+    padding-top: 0;
+  }
+  .hero-editorial-top {
+    min-height: calc(100svh - 76px);
+    padding: 28px 5% 36px;
   }
   .hero-backdrop-photo {
     height: 320px;
